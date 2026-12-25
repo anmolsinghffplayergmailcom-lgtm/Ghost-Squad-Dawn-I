@@ -5,25 +5,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Ghost Squad Dawn</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#14170f;font-family:ui-monospace,Menlo,Consolas,monospace;color:#e8e4d0;touch-action:none;user-select:none;-webkit-user-select:none}
-  canvas{display:block}
-  #menu{position:fixed;inset:0;z-index:2;overflow:auto;justify-content:safe center!important;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(10,12,8,.82);text-align:center;padding:20px}
-  #menu h1{margin:0;letter-spacing:6px;font-size:clamp(24px,7vw,44px)}
-  #menu p{margin:0;max-width:440px;line-height:1.6;font-size:14px;color:#b9b69f}
-  #pad{position:fixed;top:12px;right:12px;display:none;flex-direction:column;gap:6px;z-index:1}
-  #pad button{font-size:12px;padding:8px 10px;background:rgba(40,50,25,.85)}
-  button{font:inherit;font-size:16px;padding:12px 30px;background:#5c6b3a;color:#fff;border:1px solid #93a562;cursor:pointer}
+:root{--blood:#d33a2c;--blood2:#8f201c;--steel:#d7ddd9;--muted:#929b9b;--line:rgba(210,220,215,.2);--night:#05080b;--panel:rgba(7,11,15,.91)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05080b;font-family:Arial,Helvetica,sans-serif;color:#edf0ed;touch-action:none;user-select:none;-webkit-user-select:none}
+body:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.56) 40%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.65) 100%),linear-gradient(0deg,rgba(0,0,0,.78),transparent 38%,rgba(0,0,0,.28)),radial-gradient(ellipse at 72% 48%,transparent 0%,rgba(0,0,0,.55) 78%)}
+body:after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.07) 4px,transparent 5px);mix-blend-mode:screen}
+canvas{display:block}
+#menu{position:fixed;inset:0;z-index:2;overflow:auto;display:flex;align-items:center;justify-content:flex-start;padding:clamp(18px,5vw,78px);background:radial-gradient(ellipse at 78% 48%,rgba(120,43,29,.24),transparent 36%),linear-gradient(115deg,rgba(3,6,9,.92),rgba(5,9,12,.42) 60%,rgba(3,6,9,.72))}
+#menu:before{content:"";position:fixed;inset:18px;border:1px solid rgba(220,230,225,.12);pointer-events:none;clip-path:polygon(0 0,22% 0,22% 1px,78% 1px,78% 0,100% 0,100% 100%,0 100%)}
+.briefing{position:relative;width:min(100%,900px);padding:clamp(20px,4vw,48px) 0;animation:arrive .8s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+.topline{display:flex;align-items:center;gap:14px;margin-bottom:clamp(34px,6vh,68px);color:#d0d5d2;font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.topline>span:first-child{display:flex;align-items:center;gap:10px}.topline>span:first-child:before{content:"";width:28px;height:2px;background:var(--blood)}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(215,225,220,.24);padding:8px 12px;color:#e5e8e4;background:rgba(5,9,12,.52)}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#d94b3b;box-shadow:0 0 12px #d94b3b}
+.eyebrow{margin:0 0 15px;color:#e05242;font-size:11px;font-weight:900;letter-spacing:5px;text-transform:uppercase}
+#menu h1{margin:0;max-width:850px;font-size:clamp(48px,9.2vw,112px);line-height:.82;letter-spacing:-5px;font-weight:1000;text-transform:uppercase;text-shadow:0 8px 38px rgba(0,0,0,.8)}
+#menu h1 span{display:block;color:#d9dfdc;font-size:.72em;letter-spacing:1px;margin-top:12px;text-shadow:0 3px 24px rgba(0,0,0,.7)}
+.subhead{margin:28px 0 0!important;max-width:560px!important;color:#c2c9c5!important;font-size:clamp(13px,1.5vw,16px)!important;line-height:1.75!important;border-left:2px solid var(--blood);padding-left:17px}
+.maker{display:flex;align-items:center;gap:12px;margin:24px 0 30px;color:#f0f1ed;font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase}.maker:before{content:"";width:24px;height:2px;background:var(--blood)}
+.mission-grid{display:grid;grid-template-columns:repeat(3,minmax(110px,165px));gap:9px;margin:28px 0 30px}
+.metric{position:relative;border-top:1px solid rgba(220,230,225,.34);border-bottom:1px solid rgba(220,230,225,.12);background:linear-gradient(100deg,rgba(255,255,255,.055),transparent);padding:13px 15px}
+.metric:before{content:"";position:absolute;left:0;top:-1px;width:26px;height:2px;background:var(--blood)}
+.metric strong{display:block;color:#f1f2ee;font-size:27px;letter-spacing:1px;font-weight:900}.metric span{display:block;margin-top:4px;color:#929b98;font-size:9px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
+.brief-bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:end;max-width:780px}
+.section-label{margin:0 0 13px;color:#e3e7e3;font-size:10px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;margin:0;color:#aeb7b2;font-size:11px;line-height:1.5}.controls b{color:#f0f2ee;font-weight:900}
+.deploy-wrap{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+#msg{margin:0!important;color:#aeb7b2!important;font-size:11px!important;line-height:1.65!important;max-width:none!important}
+button{font:inherit;font-size:12px;font-weight:1000;letter-spacing:2.5px;padding:18px 22px;background:linear-gradient(105deg,#c73328,#8f211c);color:#fff;border:1px solid #ed6b5c;cursor:pointer;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%);transition:filter .2s,transform .2s;box-shadow:0 8px 32px rgba(180,39,29,.28);text-transform:uppercase}
+button:hover{filter:brightness(1.2);transform:translateY(-2px)}button:focus-visible{outline:2px solid white;outline-offset:4px}
+.footerline{display:flex;justify-content:space-between;gap:12px;max-width:780px;margin-top:30px;padding-top:15px;border-top:1px solid rgba(220,230,225,.17);color:#727d7b;font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+#pad{position:fixed;top:12px;right:12px;display:none;flex-direction:column;gap:6px;z-index:3}#pad button{font-size:11px;padding:9px 11px;background:rgba(20,25,29,.95);color:#f1f2ee;border:1px solid #a83a31;clip-path:none;box-shadow:none}
+@media(max-width:680px){#menu{align-items:flex-start;padding:22px 24px}#menu:before{inset:8px}.briefing{margin:auto 0;padding:16px 0}.topline{margin-bottom:34px;font-size:8px;letter-spacing:1.5px;flex-wrap:wrap}.status{font-size:8px;padding:7px}.eyebrow{font-size:9px;letter-spacing:3px}#menu h1{font-size:clamp(43px,13vw,72px);letter-spacing:-2.5px}#menu h1 span{letter-spacing:0}.subhead{margin-top:20px!important;font-size:12px!important}.maker{margin:17px 0 20px;font-size:9px;letter-spacing:2px}.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0 22px}.metric{padding:10px 8px}.metric strong{font-size:21px}.metric span{font-size:7px;letter-spacing:1px}.brief-bottom{grid-template-columns:1fr;gap:18px}.controls{font-size:10px;gap:7px 10px}.deploy-wrap{gap:9px}#start{width:100%}.footerline{font-size:7px;letter-spacing:1px;margin-top:20px}}
+@media(max-height:700px) and (min-width:681px){#menu{align-items:flex-start}.briefing{margin:auto 0;padding:18px 0}.topline{margin-bottom:20px}.mission-grid{margin:16px 0}.maker{margin:14px 0 18px}.footerline{margin-top:18px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="pad"><button data-k="q">WEAPON</button><button data-k="g">GRENADE</button><button data-k="f">AIRSTRIKE</button><button data-k="p">PAUSE</button></div>
 <div id="menu">
-  <h1>GHOST SQUAD DAWN</h1>
-  <p style="color:#ffd76a">Made by Anmol Singh</p>
-  <p id="msg">Clear 10 levels to win. Level 1 is very easy. The tank boss waits at level 10!</p>
-  <p>Computer: WASD move, mouse aim, hold click to fire, R reload.<br>1 2 3 weapons, G grenade, F airstrike, Shift sprint, P pause.<br>Phone: left side of screen moves, right side aims and fires. Use the buttons for the rest.</p>
-  <button id="start">DEPLOY</button>
+  <main class="briefing">
+    <div class="topline"><span>GSD // Special operations command</span><span class="status">Combat zone active</span></div>
+    <p class="eyebrow">Classified mission · Operation dawnfall</p>
+    <h1>Ghost Squad <span>Dawn</span></h1>
+    <p class="subhead">A hostile force has taken the sector. Push through ten combat zones, eliminate enemy units, and survive the final armored threat. No retreat. No second chances.</p>
+    <div class="maker">A cinematic action game by ANMOL SINGH</div>
+    <div class="mission-grid">
+      <div class="metric"><strong>10</strong><span>Combat operations</span></div>
+      <div class="metric"><strong>03</strong><span>Weapon classes</span></div>
+      <div class="metric"><strong>01</strong><span>Armored boss</span></div>
+    </div>
+    <div class="brief-bottom">
+      <section>
+        <p class="section-label">Combat controls // field manual</p>
+        <div class="controls">
+          <span><b>WASD</b> · Move</span><span><b>Mouse</b> · Aim & fire</span>
+          <span><b>1 / 2 / 3</b> · Weapons</span><span><b>R</b> · Reload</span>
+          <span><b>G</b> · Grenade</span><span><b>F</b> · Airstrike</span>
+          <span><b>SHIFT</b> · Sprint</span><span><b>P</b> · Pause</span>
+        </div>
+      </section>
+      <section class="deploy-wrap">
+        <p id="msg">Your mission: clear all 10 levels. Adapt, fight, and reach the final tank encounter.</p>
+        <button id="start">▶ &nbsp; Start campaign</button>
+      </section>
+    </div>
+    <div class="footerline"><span>Ghost Squad Dawn // Mission briefing</span><span>Designed & developed by ANMOL SINGH</span></div>
+  </main>
 </div>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
